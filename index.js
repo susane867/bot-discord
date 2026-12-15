@@ -1095,6 +1095,8 @@ async function completeSpecialQuest(guild, data, guildState, offer, member) {
 }
 
 async function addSpecialQuestProgress(guild, userId, activity, amount = 1) {
+    return;
+
     const data = loadSpecialQuestsData();
     const guildState = data[guild.id] && getSpecialGuildState(data, guild.id);
     if (!guildState) return;
@@ -2269,7 +2271,7 @@ function refreshLevelVoiceSessions(guild) {
 }
 
 function areNormalQuestsEnabled(guildId) {
-    return (savedConfigs[guildId] || {}).normalQuestsEnabled !== false;
+    return false;
 }
 
 async function getNormalQuestChannel(guild) {
@@ -2363,15 +2365,11 @@ const CONFIG_CATEGORIES = {
     },
     admin: {
         title: 'Administration',
-        description: '`/admin` : ouvrir directement ce panneau de réglages\n`/config` : ouvrir le panneau général\n`/setlogs` : choisir le salon des logs généraux\n`/setcommandlogs` : choisir le salon des commandes exécutées\n`/invitelogs` : gérer les logs d’invitations\n`/logquest` : configurer les logs de quêtes\n`/setproof` : choisir le salon des preuves\n`/setspecialquest` : configurer le salon des quêtes spéciales\n`/quetes` : activer ou désactiver les quêtes normales\n`/quetespeciales` : gérer les quêtes spéciales\n`/dropadmin` : offrir de l’XP ou des niveaux\n`/dropjetons` : lancer un cadeau manuel de jetons\n`/setdropjetons` : choisir ou désactiver le salon des cadeaux automatiques\n`/resetroulette` : réinitialiser les tours d’un membre\n\nDans **Jetons**, tu peux aussi modifier le prix des tours, la limite d’achat et les récompenses quotidiennes.'
+        description: '`/admin` : ouvrir directement ce panneau de réglages\n`/config` : ouvrir le panneau général\n`/setlogs` : choisir le salon des logs généraux\n`/setcommandlogs` : choisir le salon des commandes exécutées\n`/invitelogs` : gérer les logs d’invitations\n`/dropadmin` : offrir de l’XP ou des niveaux\n`/dropjetons` : lancer un cadeau manuel de jetons\n`/setdropjetons` : choisir ou désactiver le salon des cadeaux automatiques\n`/resetroulette` : réinitialiser les tours d’un membre\n\nDans **Jetons**, tu peux aussi modifier le prix des tours, la limite d’achat et les récompenses quotidiennes.'
     },
     fun: {
         title: 'Fun',
         description: '`/roulette` : tenter ta chance à la roulette hebdomadaire\n`/soldejetons` : consulter ton solde de jetons\n`/quotidien` : récupérer ta récompense quotidienne et faire progresser ta série\n`/boutique` : acheter des tours avec tes jetons\n`/level` : consulter un niveau\n`/toplevel` : voir le classement des niveaux'
-    },
-    quests: {
-        title: 'Quêtes',
-        description: '`/quest` : voir ou démarrer ton parcours\n`/questlist` : consulter les objectifs et récompenses\n`/topquetes` : afficher le classement des quêtes\n`/validermanuel` : valider une quête manuelle\n`/passerquete` : faire avancer un membre\n`/resetquest` : remettre à zéro les progressions\n\nLes messages de progression et de validation des quêtes normales sont publiés dans le salon sélectionné ci-dessous.'
     },
     roulette: {
         title: 'Roulette',
@@ -2391,12 +2389,6 @@ const ADMIN_CONFIG_PAGES = {
     logs: { title: 'Salon des logs généraux', description: 'Les événements généraux du bot seront envoyés dans ce salon.', channelId: 'logChannelId' },
     commandlogs: { title: 'Salon des commandes', description: 'Chaque commande slash exécutée sera journalisée séparément des invitations.', channelId: 'commandLogChannelId' },
     invites: { title: 'Logs des invitations', description: 'Choisis le salon des arrivées par invitation et active ou désactive leur journalisation.', channelId: 'inviteLogChannelId' },
-    questlogs: { title: 'Logs des quêtes', description: 'Choisis le salon des validations de quêtes et le rôle mentionné.', channelId: 'questLogChannelId' },
-    proof: { title: 'Salon des preuves', description: 'Les preuves envoyées pour les quêtes manuelles seront dirigées vers ce salon.', channelId: 'proofChannelId' },
-    specialquest: { title: 'Quêtes spéciales', description: 'Choisis où les quêtes spéciales apparaissent et quel rôle est mentionné.', channelId: 'specialQuestChannelId' },
-    specialquests: { title: 'Apparitions spéciales', description: 'Active/désactive les apparitions automatiques ou lance une quête disponible maintenant.' },
-    normalquests: { title: 'Quêtes normales', description: 'Active ou mets en pause le parcours normal du serveur.' },
-    validatorrole: { title: 'Rôles validateurs', description: 'Choisis les rôles autorisés à valider les quêtes manuelles.' },
     robloxlink: { title: 'Liens Roblox', description: 'Choisis le rôle autorisé à lier un pseudo Roblox au compte d’un autre membre. Les administrateurs conservent toujours cet accès.' },
     rankup: { title: 'Annonces Rankup', description: 'Configure les annonces automatiques envoyées quand un membre reçoit le rôle Test BMF ou Membre BMF.', channelId: 'rankupAnnouncementChannelId' },
     tokens: { title: 'Jetons et boutique', description: 'Configure les prix et récompenses de l’économie de jetons. Les commandes membres sont `/soldejetons`, `/quotidien` et `/boutique` ; les commandes de gestion sont `/dropjetons`, `/setdropjetons` et `/resetroulette`.', channelId: 'tokenDropChannelId' }
@@ -2404,9 +2396,8 @@ const ADMIN_CONFIG_PAGES = {
 
 const BOT_LOG_MODULES = {
     moderation: { label: 'Modération', commands: ['ban', 'unban', 'kick', 'warn', 'tempmute', 'unmute', 'rankup', 'derank'] },
-    administration: { label: 'Administration', commands: ['admin', 'config', 'setlogs', 'setcommandlogs', 'invitelogs', 'logquest', 'setproof', 'setspecialquest', 'setquestvalidatorrole', 'quete', 'quetes', 'quetespeciales', 'resetquest', 'dropjetons', 'setdropjetons'] },
+    administration: { label: 'Administration', commands: ['admin', 'config', 'setlogs', 'setcommandlogs', 'invitelogs', 'dropjetons', 'setdropjetons'] },
     levels: { label: 'Levels', commands: ['level', 'toplevel', 'dropadmin'] },
-    quests: { label: 'Quêtes', commands: ['quest', 'questlist', 'topquetes', 'validermanuel', 'passerquete'] },
     roulette: { label: 'Roulette', commands: ['roulette', 'spin', 'boutique', 'quotidien', 'soldejetons', 'resetroulette'] },
     tickets: { label: 'Tickets', commands: ['embed', 'editembed'] },
     roblox: { label: 'Roblox', commands: ['linkroblox', 'roblox', 'unlinkroblox'] },
@@ -2455,7 +2446,6 @@ function buildConfigCategoryRow(category) {
                 { label: 'Logs', value: 'logs', description: 'Choisir les modules et salons de journalisation' },
                 { label: 'Administration', value: 'admin', description: 'Logs, rôles et réglages du serveur' },
                 { label: 'Fun', value: 'fun', description: 'Commandes de divertissement' },
-                { label: 'Quêtes', value: 'quests', description: 'Parcours, validations et classements' },
                 { label: 'Roulette', value: 'roulette', description: 'Tours et récompenses' },
                 { label: 'Levels', value: 'levels', description: 'XP, niveaux et récompenses de rôles' },
                 { label: 'Tickets', value: 'tickets', description: 'Panneaux de tickets et support' }
@@ -2501,9 +2491,8 @@ function buildConfigPanelEmbed(category, guildId) {
             .setDescription('Bienvenue dans le panneau de configuration. Choisis une rubrique dans le menu ci-dessous pour retrouver les commandes et réglages correspondants.')
             .addFields(
                 { name: 'Logs', value: 'Modules, salons de destination, activation et apparence des journaux.', inline: true },
-                { name: 'Administration', value: 'Logs, preuves, permissions et réglages du serveur.', inline: true },
+                { name: 'Administration', value: 'Logs, rôles et réglages du serveur.', inline: true },
                 { name: 'Fun', value: 'Commandes de divertissement et profils.', inline: true },
-                { name: 'Quêtes', value: 'Parcours, objectifs et validations.', inline: true },
                 { name: 'Roulette', value: 'Tours et récompenses hebdomadaires.', inline: true },
                 { name: 'Levels', value: 'XP, niveaux, classement et personnalisation.', inline: true },
                 { name: 'Tickets', value: 'Panneaux, motifs et support des membres.', inline: true }
@@ -2576,8 +2565,6 @@ function buildConfigPanelEmbed(category, guildId) {
             .setDescription('Choisis un réglage ci-dessous. Chaque bouton ouvre directement ses options.')
             .addFields(
                 { name: 'Logs', value: `Généraux : ${config.logChannelId ? `<#${config.logChannelId}>` : 'non configuré'}\nCommandes : ${config.commandLogChannelId ? `<#${config.commandLogChannelId}>` : 'non configuré'}\nInvitations : ${config.inviteLogChannelId ? `<#${config.inviteLogChannelId}>` : 'non configuré'}\nMessages supprimés : **${getBotLogSettings(guildId).modules.deletedMessages.enabled ? 'activés' : 'désactivés'}**`, inline: false },
-                { name: 'Quêtes', value: `Normales : **${areNormalQuestsEnabled(guildId) ? 'activées' : 'désactivées'}**\nSalon des preuves : ${config.proofChannelId ? `<#${config.proofChannelId}>` : 'non configuré'}\nLogs : ${config.questLogChannelId ? `<#${config.questLogChannelId}>` : 'non configuré'}`, inline: false },
-                { name: 'Spéciales', value: `Salon : ${config.specialQuestChannelId ? `<#${config.specialQuestChannelId}>` : 'non configuré'}\nRôle : ${config.specialQuestRoleId ? `<@&${config.specialQuestRoleId}>` : 'non configuré'}`, inline: false },
                 { name: 'Roblox', value: `Rôle autorisé à lier les comptes des membres : ${config.robloxLinkerRoleId ? `<@&${config.robloxLinkerRoleId}>` : 'non configuré'}`, inline: false },
                 { name: 'Jetons', value: `Cadeaux automatiques : ${config.tokenDropChannelId ? `<#${config.tokenDropChannelId}>` : 'désactivés'}\nBoutique : **${getTokenEconomySettings(guildId).spinCost} jetons / tour**`, inline: false },
                 { name: 'Rankup', value: `Salon : ${rankupSettings.channelId ? `<#${rankupSettings.channelId}>` : 'non configuré'}\nRôle Test : ${rankupSettings.testRoleId ? `<@&${rankupSettings.testRoleId}>` : 'non configuré'}\nRôle Membre : ${rankupSettings.memberRoleId ? `<@&${rankupSettings.memberRoleId}>` : 'non configuré'}`, inline: false }
@@ -2599,8 +2586,6 @@ function buildConfigPanelEmbed(category, guildId) {
                     const settings = getTokenEconomySettings(guildId);
                     return `\n\nCommandes : \`/soldejetons\`, \`/quotidien\`, \`/boutique\`, \`/dropjetons\`, \`/setdropjetons\`, \`/resetroulette\`.\nPrix : **${settings.spinCost} jetons / tour** · Limite d’achat : **${settings.maxPaidSpins} tours par période**.\nQuotidien : **${settings.dailyBaseReward} jetons** au départ, **+${settings.dailyStreakStep}** par jour consécutif, plafond **${settings.dailyMaxReward}**.\nCadeaux automatiques : **${configuredChannel ? `<#${configuredChannel}>` : 'désactivés'}**.`
                 })()
-                : key === 'normalquests'
-                ? `\n\nStatut actuel : **${areNormalQuestsEnabled(guildId) ? 'activées' : 'désactivées'}**.`
                 : key === 'invites'
                     ? `\n\nStatut actuel : **${config.inviteLogsEnabled === false ? 'désactivé' : configuredChannel ? 'activé' : 'non configuré'}**.`
                     : configuredChannel ? `\n\nSalon actuel : <#${configuredChannel}>.` : '';
@@ -2608,12 +2593,6 @@ function buildConfigPanelEmbed(category, guildId) {
                 .setTitle(`⚙️ Administration • ${page.title}`)
                 .setDescription(`${page.description}${details}`)
                 .setColor(0x26312E);
-            if (key === 'questlogs' && config.questPingRoleId) {
-                embed.addFields({ name: 'Rôle mentionné', value: `<@&${config.questPingRoleId}>`, inline: true });
-            }
-            if (key === 'specialquest' && config.specialQuestRoleId) {
-                embed.addFields({ name: 'Rôle mentionné', value: `<@&${config.specialQuestRoleId}>`, inline: true });
-            }
             if (key === 'robloxlink') {
                 embed.addFields({
                     name: 'Rôle autorisé',
@@ -2649,22 +2628,6 @@ function buildConfigPanelEmbed(category, guildId) {
         embed.addFields({
             name: 'Réglages actuels',
             value: `Système : **${settings.enabled ? 'activé' : 'désactivé'}**\nSalon des annonces : **${settings.channelId ? `<#${settings.channelId}>` : 'non configuré'}**\nXP message : **${settings.xpPerMessage}** tous les **${settings.cooldownSeconds} s**\nXP vocal : **${settings.voiceXpPerInterval}** tous les **${settings.voiceIntervalSeconds} s** (minimum **${settings.minimumVoiceMembers}** membre(s))\nImage : **${settings.imageUrl ? 'configurée' : 'aucune'}**\n\nRécompenses de niveau :\n${rewards}\n\nTop Levels : fond **${topSettings.backgroundImage ? 'image configurée' : `#${topSettings.backgroundColor}`}**, lignes **#${topSettings.rowColor}**, contours **#${topSettings.borderColor}**`,
-            inline: false
-        });
-    }
-    if (category === 'quests') {
-        const settings = getQuestLeaderboardSettings(guildId);
-        const specialData = loadSpecialQuestsData();
-        const specialEnabled = getSpecialGuildState(specialData, guildId).enabled !== false;
-        const questChannelId = savedConfigs[guildId]?.questChannelId;
-        embed.addFields({
-            name: 'Réglages des quêtes',
-            value: `Salon des quêtes normales : ${questChannelId ? `<#${questChannelId}>` : 'non configuré'}\nQuêtes normales : **${areNormalQuestsEnabled(guildId) ? 'activées' : 'désactivées'}**\nApparitions spéciales : **${specialEnabled ? 'activées' : 'désactivées'}**\n\nClassement : fond **${settings.backgroundImage ? 'image configurée' : `#${settings.backgroundColor}`}**, cartes **#${settings.rowColor}**, contours **#${settings.borderColor}**, texte **#${settings.textColor}**`,
-            inline: false
-        });
-        embed.addFields({
-            name: 'Parcours normal',
-            value: `**${Object.keys(getNormalQuestsConfig(guildId)).length} quêtes** configurées.`,
             inline: false
         });
     }
@@ -2866,12 +2829,6 @@ function buildConfigPanelComponents(category, guildId) {
             ['logs', 'Logs généraux'],
             ['commandlogs', 'Logs commandes'],
             ['invites', 'Invitations'],
-            ['questlogs', 'Logs quêtes'],
-            ['proof', 'Salon preuves'],
-            ['specialquest', 'Quêtes spéciales'],
-            ['normalquests', 'Quêtes normales'],
-            ['specialquests', 'Apparitions spéciales'],
-            ['validatorrole', 'Rôles validateurs'],
             ['robloxlink', 'Liens Roblox'],
             ['rankup', 'Annonces Rankup'],
             ['deletedmessages', 'Messages supprimés'],
@@ -2921,17 +2878,11 @@ function buildConfigPanelComponents(category, guildId) {
                         .setStyle(ButtonStyle.Danger)
                 ));
             }
-            if (key === 'questlogs' || key === 'specialquest' || key === 'validatorrole' || key === 'robloxlink') {
+            if (key === 'robloxlink') {
                 rows.push(new ActionRowBuilder().addComponents(
                     new RoleSelectMenuBuilder()
                         .setCustomId(`config_admin_role_${key}`)
-                        .setPlaceholder(
-                            key === 'validatorrole'
-                                ? 'Choisir un rôle validateur'
-                                : key === 'robloxlink'
-                                    ? 'Choisir le rôle autorisé à lier les comptes'
-                                    : 'Choisir le rôle à mentionner'
-                        )
+                        .setPlaceholder('Choisir le rôle autorisé à lier les comptes')
                         .setMinValues(1)
                         .setMaxValues(1)
                 ));
@@ -2978,29 +2929,6 @@ function buildConfigPanelComponents(category, guildId) {
                         .setStyle(enabled ? ButtonStyle.Danger : ButtonStyle.Success)
                 ));
             }
-            if (key === 'normalquests') {
-                const enabled = areNormalQuestsEnabled(guildId);
-                rows.push(new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId('config_admin_toggle_normalquests')
-                        .setLabel(enabled ? 'Désactiver les quêtes' : 'Activer les quêtes')
-                        .setStyle(enabled ? ButtonStyle.Danger : ButtonStyle.Success)
-                ));
-            }
-            if (key === 'specialquests') {
-                const data = loadSpecialQuestsData();
-                const enabled = getSpecialGuildState(data, guildId).enabled !== false;
-                rows.push(new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId('config_admin_toggle_specialquests')
-                        .setLabel(enabled ? 'Désactiver les apparitions' : 'Activer les apparitions')
-                        .setStyle(enabled ? ButtonStyle.Danger : ButtonStyle.Success),
-                    new ButtonBuilder()
-                        .setCustomId('config_admin_spawn_specialquest')
-                        .setLabel('Lancer une quête maintenant')
-                        .setStyle(ButtonStyle.Primary)
-                ));
-            }
             return rows;
         }
     }
@@ -3009,7 +2937,6 @@ function buildConfigPanelComponents(category, guildId) {
         { label: 'Accueil', value: 'home', description: 'Présentation du panneau de configuration' },
         { label: 'Administration', value: 'admin', description: 'Logs, rôles et réglages du serveur' },
         { label: 'Fun', value: 'fun', description: 'Commandes de divertissement' },
-        { label: 'Quêtes', value: 'quests', description: 'Parcours, validations et classements' },
         { label: 'Roulette', value: 'roulette', description: 'Tours et récompenses' },
         { label: 'Levels', value: 'levels', description: 'XP, niveaux et récompenses de rôles' },
         { label: 'Tickets', value: 'tickets', description: 'Panneaux de tickets et support' }
@@ -3053,51 +2980,6 @@ function buildConfigPanelComponents(category, guildId) {
                 .setMaxValues(1)
             ));
     }
-        if (category === 'quests') {
-            rows.push(new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setCustomId('config_admin_toggle_normalquests')
-                    .setLabel(areNormalQuestsEnabled(guildId) ? 'Désactiver les quêtes' : 'Activer les quêtes')
-                    .setStyle(areNormalQuestsEnabled(guildId) ? ButtonStyle.Danger : ButtonStyle.Success),
-                new ButtonBuilder()
-                    .setCustomId('config_admin_open_specialquest')
-                    .setLabel('Configurer les quêtes spéciales')
-                    .setStyle(ButtonStyle.Primary),
-                new ButtonBuilder()
-                    .setCustomId('config_admin_toggle_specialquests')
-                    .setLabel('Activer / désactiver les spawns')
-                    .setStyle(ButtonStyle.Secondary),
-                new ButtonBuilder()
-                    .setCustomId('config_admin_spawn_specialquest')
-                    .setLabel('Lancer une quête spéciale')
-                    .setStyle(ButtonStyle.Secondary),
-                new ButtonBuilder()
-                    .setCustomId('config_questboard_edit')
-                    .setLabel('Apparence du classement')
-                    .setStyle(ButtonStyle.Primary)
-            ));
-            rows.push(new ActionRowBuilder().addComponents(
-                new ChannelSelectMenuBuilder()
-                    .setCustomId('config_quest_channel')
-                    .setPlaceholder('Choisir le salon des quêtes normales')
-                    .setChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
-                    .setMinValues(1)
-                    .setMaxValues(1)
-            ));
-            rows.push(new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setCustomId('config_quest_channel_clear')
-                    .setLabel('Retirer le salon')
-                    .setStyle(ButtonStyle.Danger)
-                    .setDisabled(!savedConfigs[guildId]?.questChannelId)
-            ));
-            rows.push(new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setCustomId('config_quest_manager_open')
-                    .setLabel('Gérer les quêtes normales')
-                    .setStyle(ButtonStyle.Primary)
-            ));
-        }
         if (category === 'tickets') {
             rows.push(new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
@@ -3140,9 +3022,6 @@ client.once('ready', async () => {
     for (const guild of client.guilds.cache.values()) {
         refreshLevelVoiceSessions(guild);
     }
-    await Promise.all(client.guilds.cache.map(guild =>
-        processSpecialQuestsForGuild(guild).catch(err => console.error(`Erreur quêtes spéciales ${guild.name} :`, err))
-    ));
     console.log(`🔗 Invitations mises en cache avec succès.`);
 });
 
@@ -3469,7 +3348,21 @@ async function alertDeletedBotLog(message, deleter) {
 }
 
 // Seules ces commandes sont disponibles avec une installation utilisateur.
-const PROFILE_COMMANDS = new Set(['level', 'roulette', 'quest']);
+const PROFILE_COMMANDS = new Set(['level', 'roulette']);
+const RETIRED_QUEST_COMMANDS = new Set([
+    'logquest',
+    'setproof',
+    'setspecialquest',
+    'quetespeciales',
+    'quest',
+    'quetes',
+    'resetquest',
+    'topquetes',
+    'questlist',
+    'validermanuel',
+    'passerquete',
+    'setquestvalidatorrole'
+]);
 
 // Enregistrement global de toutes les commandes
 const commands = [
@@ -3901,7 +3794,7 @@ const commands = [
         ...(PROFILE_COMMANDS.has(command.name) ? [ApplicationIntegrationType.UserInstall] : [])
     );
     return command.toJSON();
-});
+}).filter(command => !RETIRED_QUEST_COMMANDS.has(command.name));
 
 const rest = new REST({ version: '10' }).setToken(DISCORD_TOKEN);
 (async () => {
@@ -3987,6 +3880,13 @@ registerInteractionHandler(async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
 
     const { commandName, options } = interaction;
+    if (RETIRED_QUEST_COMMANDS.has(commandName)) {
+        return await interaction.reply({
+            content: '❌ Le système de quêtes a été retiré du bot.',
+            flags: [MessageFlags.Ephemeral]
+        });
+    }
+
     if (!interaction.guild && PROFILE_COMMANDS.has(commandName)) {
         return await interaction.reply({
             content: 'Utilise cette commande dans un serveur où le bot est présent.'
@@ -5627,6 +5527,23 @@ registerInteractionHandler(async interaction => {
     if (interaction.isChatInputCommand()) {
         const { commandName, options } = interaction;
         return;
+    }
+
+    const retiredQuestComponent = interaction.isButton() ||
+        interaction.isStringSelectMenu() ||
+        interaction.isChannelSelectMenu() ||
+        interaction.isRoleSelectMenu() ||
+        interaction.isModalSubmit()
+        ? /^(quest_|special_|staff_(?:validate|reject)_proof_|config_.*(?:quest|proof|validatorrole))/.test(interaction.customId)
+        : false;
+    if (retiredQuestComponent ||
+        interaction.isStringSelectMenu() &&
+        interaction.customId === 'config_category_select' &&
+        interaction.values[0] === 'quests') {
+        return await interaction.reply({
+            content: '❌ Le système de quêtes a été retiré du bot.',
+            flags: [MessageFlags.Ephemeral]
+        });
     }
 
     if (interaction.isStringSelectMenu() && interaction.customId.startsWith('roulette_shop_')) {
@@ -8261,52 +8178,6 @@ client.on('voiceStateUpdate', async (oldState, newState) => {
     }
 });
 
-setInterval(async () => {
-    const now = Date.now();
-    const questData = loadQuestsData();
-
-    for (const guild of client.guilds.cache.values()) {
-        if (!areNormalQuestsEnabled(guild.id)) continue;
-        for (const channel of guild.channels.cache.values()) {
-            if (!channel.isVoiceBased()) continue;
-            for (const member of channel.members.values()) {
-                if (member.user.bot) continue;
-                const state = normalizeQuestState(questData[getQuestStorageKey(member.id, guild.id)]);
-                const quest = getNormalQuestsConfig(guild.id)[state.currentQuest];
-                const voiceKey = getVoiceQuestKey(member.id, guild.id);
-                if (state.started && quest && (quest.type === 'voice' || quest.type === 'hybrid') && !voiceQuestStart.has(voiceKey)) {
-                    voiceQuestStart.set(voiceKey, now);
-                }
-            }
-        }
-    }
-
-    for (const [voiceKey, startedAt] of voiceQuestStart) {
-        if (normalVoiceQuestLocks.has(voiceKey)) continue;
-        const [guildId, memberId] = voiceKey.split(':');
-        const guild = client.guilds.cache.get(guildId);
-        const member = guild?.members.cache.get(memberId);
-        if (!guild || !member?.voice.channelId || !areNormalQuestsEnabled(guildId)) {
-            voiceQuestStart.delete(voiceKey);
-            continue;
-        }
-
-        const secondsSpent = Math.floor((now - startedAt) / 1000);
-        if (secondsSpent <= 0) continue;
-        voiceQuestStart.set(voiceKey, startedAt + secondsSpent * 1000);
-
-        try {
-            const result = await addNormalQuestVoiceTime(guild, member, secondsSpent);
-            if (result?.active === false ||
-                result?.completed && (!result.nextQuest || (result.nextQuest.type !== 'voice' && result.nextQuest.type !== 'hybrid'))) {
-                voiceQuestStart.delete(voiceKey);
-            }
-        } catch (err) {
-            console.error(`Erreur pendant le suivi vocal de la quête pour ${memberId} sur ${guildId} :`, err);
-        }
-    }
-}, 10_000);
-
 client.on('messageDelete', async message => {
     const deletedAt = Date.now();
     if (message.author?.id === client.user?.id &&
@@ -8319,6 +8190,8 @@ client.on('messageDelete', async message => {
 });
 
 async function captureQuestProofMessage(message) {
+    return false;
+
     const proofChannelId = (savedConfigs[message.guild.id] || {}).proofChannelId;
     if (!proofChannelId || message.channel.id !== proofChannelId) return false;
 
@@ -8837,64 +8710,6 @@ setInterval(async () => {
         }
     }
 }, 15 * 1000);
-
-setInterval(async () => {
-    for (const guild of client.guilds.cache.values()) {
-        try {
-            await processSpecialQuestsForGuild(guild);
-        } catch (err) {
-            console.error(`Erreur traitement des quêtes spéciales ${guild.name} :`, err);
-        }
-    }
-}, 60 * 1000);
-
-setInterval(async () => {
-    try {
-        const guild = client.guilds.cache.first();
-        if (!guild) return;
-
-        const channel = guild.channels.cache.find(ch => ch.name === 'classement-quetes' && ch.isTextBased && typeof ch.send === 'function');
-        if (!channel) return;
-
-        const data = loadQuestsData();
-        const entries = Object.entries(data)
-            .filter(([, value]) => value && typeof value === 'object')
-            .map(([key, value]) => {
-                const [guildId, userId] = String(key).split(':');
-                return {
-                    guildId,
-                    userId: userId || key,
-                    currentQuest: Number(value.currentQuest) || 1,
-                    progress: Number(value.progress) || 0,
-                    completed: Boolean(value.completed)
-                };
-            })
-            .filter(entry => !entry.guildId || entry.guildId === guild.id)
-            .sort((a, b) => b.currentQuest - a.currentQuest || b.progress - a.progress)
-            .slice(0, 10);
-
-        const leaderboardRows = await Promise.all(entries.map(async entry => {
-            try {
-                const user = await client.users.fetch(entry.userId);
-                return { displayName: getCanvasDisplayName(user), currentQuest: entry.currentQuest };
-            } catch {
-                return { displayName: 'Utilisateur inconnu', currentQuest: entry.currentQuest };
-            }
-        }));
-
-        const fileName = 'classement-quetes.png';
-        const boardImage = await createQuestLeaderboardImage(
-            leaderboardRows,
-            null,
-            'CLASSEMENT AUTOMATIQUE',
-            getQuestLeaderboardSettings(guild.id)
-        );
-        const attachment = new AttachmentBuilder(boardImage, { name: fileName });
-        await channel.send({ files: [attachment] });
-    } catch (err) {
-        console.error('Erreur classement quêtes :', err);
-    }
-}, 60 * 60 * 1000);
 
 setInterval(async () => {
     for (const guild of client.guilds.cache.values()) {
