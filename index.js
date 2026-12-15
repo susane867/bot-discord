@@ -35,6 +35,7 @@ if (!DISCORD_TOKEN) {
     throw new Error('DISCORD_TOKEN est manquant. Définis-le dans le fichier .env ou dans les variables d’environnement.');
 }
 const CLIENT_ID = '1535340152363163678';
+const PROCESS_STARTED_AT = Date.now();
 const CONFIG_FILE = path.join(__dirname, 'config.json');
 const ROBLOX_LINKS_FILE = path.resolve(
     process.env.ROBLOX_LINKS_FILE || path.join(__dirname, 'robloxLinks.json')
@@ -4856,6 +4857,7 @@ registerInteractionHandler(async (interaction) => {
             if (!dropMessage) {
                 return await interaction.reply({ content: '⏳ Un cadeau de jetons est déjà en cours sur ce serveur.' });
             }
+            console.info(`Cadeau manuel de jetons publié dans ${channel.id} sur ${interaction.guild.id} (message ${dropMessage.id}).`);
         } catch (err) {
             console.error('Impossible de publier le cadeau manuel de jetons :', err);
             return await interaction.reply({
@@ -8723,6 +8725,12 @@ setInterval(async () => {
             saveConfigsToFile();
             continue;
         }
+        if (nextDropAt <= PROCESS_STARTED_AT) {
+            guildConfig.nextTokenDropAt = Date.now() + getRandomTokenDropDelay();
+            saveConfigsToFile();
+            console.info(`Ancienne échéance de cadeau automatique ignorée pour ${guild.name}; prochaine tentative reprogrammée.`);
+            continue;
+        }
         if (nextDropAt > Date.now()) continue;
 
         const tokenData = loadTokensData();
@@ -8747,6 +8755,8 @@ setInterval(async () => {
             if (!dropMessage) {
                 guildConfig.nextTokenDropAt = Date.now() + 6 * 60 * 60 * 1000;
                 saveConfigsToFile();
+            } else {
+                console.info(`Cadeau automatique de jetons publié dans ${channelId} sur ${guild.id} (message ${dropMessage.id}).`);
             }
         } catch (err) {
             console.error(`Erreur lors du lancement automatique du cadeau de jetons sur ${guild.name} :`, err);
